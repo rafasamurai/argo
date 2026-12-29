@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MQP3O38hJAs1zs1kAe84uORE4EOu5qNwfqBJjthnya8='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+uKyyovpN5EVHHTYq2sHG4V3H3ywIwX58QpCWhcUO+Y='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Argo</title>
 <style>
@@ -20,7 +20,9 @@ header{grid-column:2;display:flex;align-items:center;justify-content:space-betwe
 #salas{min-width:0;max-width:100%;min-height:46px;font-size:26px;appearance:none;padding-right:26px;cursor:pointer;text-overflow:ellipsis;background:linear-gradient(45deg,transparent 50%,var(--baixo) 50%) right 9px center/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,var(--baixo) 50%) right 2px center/7px 7px no-repeat}#salas option{background:var(--bloco);font-size:16px}
 #menu{flex:none;width:48px;min-height:48px;display:grid;place-items:center;margin-left:auto}#menu:hover,#menu[aria-expanded=true]{background:var(--bloco)}
 .pts{display:grid;grid-template-columns:repeat(3,5px);gap:5px}.pts i{width:5px;height:5px;background:var(--creme)}
-#quem{grid-row:1/-1;grid-column:1;background:var(--bloco);display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 0;overflow-y:auto}#quem button{flex:none;padding:4px}#quem button:hover{background:var(--azul)}#quem .todos{font-size:12px;width:52px;color:var(--baixo)}
+#conversas{grid-row:1/-1;grid-column:1;background:var(--bloco);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0;overflow-y:auto}#conversas button{flex:none;width:76px;padding:7px 4px;display:grid;justify-items:center;gap:5px;position:relative;font-size:12px;text-transform:none;color:var(--baixo)}#conversas button:hover{background:var(--onix)}#conversas [aria-current]{background:var(--azul)!important;color:var(--creme)}#conversas span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#conversas .nova::after{content:"";position:absolute;top:4px;right:11px;width:11px;height:11px;background:var(--at);outline:3px solid var(--bloco)}#conversas .pedindo::after{background:var(--ouro)}.av.grupo{display:grid;align-content:center;grid-template-columns:1fr 1fr;gap:2px;background:none}.grupo .av{width:100%;height:auto;aspect-ratio:1;font-size:12px}.av.mais{display:grid;place-items:center;font:400 24px var(--m);color:var(--creme)}
+#quem{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}#quem,#conversas{scrollbar-width:none}#quem button{flex:none;min-height:44px;padding:0 12px 0 4px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--baixo)}#quem button:hover{background:var(--bloco);color:var(--creme)}#quem .av{width:32px;height:32px}#quem .todos{padding-left:12px}
 .av{flex:none;display:block;width:44px;height:44px;overflow:hidden;position:relative;background:var(--onix)}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .av.ia{background:var(--onix)}.av.ia img{inset:22%;width:56%;height:56%;object-fit:contain}.av.letra{display:grid;place-items:center;font:500 20px var(--m)}
 .av.eu{border-radius:50%;background:var(--creme);color:var(--noite);display:grid;place-items:center;font:500 18px var(--m)}
@@ -45,18 +47,18 @@ dialog,[popover]{border:0;padding:20px;background:var(--bloco);color:var(--creme
 #login,#nova form{display:grid;gap:14px}#login{grid-area:1/1/-1/-1;margin:auto;width:min(340px,88vw)}#login h1{font-size:44px}label{font-size:13px}input:not([type=checkbox]){min-height:48px;margin-top:6px;padding:0 14px;background:var(--noite);width:100%;font:16px Geist,sans-serif}#login input{background:var(--bloco)}
 fieldset{border:0;padding:0;display:grid;grid-template-columns:1fr 1fr}fieldset label{display:flex;align-items:center;gap:10px;min-height:44px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--azul)}
 #erro{position:fixed;inset:auto 16px 100px;max-width:480px;margin:auto;background:#8c1d18;color:#fff;padding:12px 16px;z-index:1}
-@media(max-width:760px){body{grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr)}header,#avisos,main,footer{grid-column:1}header{padding:max(10px,env(safe-area-inset-top)) 10px 8px 16px}#salas{font-size:20px}#avisos,main{padding-inline:16px}
-#quem{grid-row:4;grid-column:1;flex-direction:row;background:none;padding:6px 12px 0;gap:4px;overflow:auto hidden}#quem .av{width:36px;height:36px}#quem .todos{width:auto;padding:0 10px}footer{padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+@media(max-width:760px){body{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}header,#avisos,main,footer{grid-column:1}header{padding:max(10px,env(safe-area-inset-top)) 10px 8px 16px}#salas{font-size:20px}#avisos,main{padding-inline:16px}
+#conversas{grid-row:2;flex-direction:row;padding:6px 12px;gap:4px;margin-bottom:8px;overflow:auto hidden}#conversas button{width:68px}footer{padding:6px 10px max(10px,env(safe-area-inset-bottom))}
 article{grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;padding:14px 0}article>.av{width:44px;height:44px;grid-row:1/3}article h2 small{display:inline;margin-left:8px}article time{grid-area:1/3}article .tx{grid-column:2/4}#apps{inset:66px 16px auto auto}.pede .b button{flex:1}
 #lista{grid-template-columns:repeat(3,1fr)}#ficha{grid-template-columns:1fr}#ficha .av{height:240px;min-height:0}#ficha .p{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <form id="login" hidden><h1>Argo</h1><label>Seu e-mail <input id="email" type="email" autocomplete="email" required></label><button class="p">Receber link de acesso</button><small id="loginmsg" role="status"></small></form>
-<nav id="quem" aria-label="Quem está na sala: toque para chamar" hidden></nav>
+<nav id="conversas" aria-label="Conversas" hidden></nav>
 <header hidden><select id="salas" aria-label="Sala"></select><button id="menu" class="x" popovertarget="apps" aria-label="Ferramentas do Argo"><span class="pts"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></header>
 <div id="avisos" aria-live="polite" hidden></div>
 <main hidden></main>
-<footer hidden><form id="envia"><textarea id="texto" rows="1" maxlength="8000" aria-label="Mensagem" placeholder="Escreva. Use @ para chamar"></textarea><button class="p" aria-label="Enviar"><svg viewBox="0 0 14 14"><path d="M7 13V1M2 6l5-5 5 5"/></svg></button></form></footer>
+<footer hidden><div id="quem" role="group" aria-label="Quem está na sala: toque para chamar"></div><form id="envia"><textarea id="texto" rows="1" maxlength="8000" aria-label="Mensagem" placeholder="Escreva. Use @ para chamar"></textarea><button class="p" aria-label="Enviar"><svg viewBox="0 0 14 14"><path d="M7 13V1M2 6l5-5 5 5"/></svg></button></form></footer>
 <div id="apps" popover><div class="g"></div><div class="pe"><button id="mais">Nova sala</button><button id="sai" class="x">Sair</button></div></div>
 <dialog id="agentes" aria-label="Agentes"><div class="tit"><h2>Agentes</h2><button class="x" id="fecha">Fechar</button></div><div id="lista"></div><div id="ficha" hidden></div></dialog>
 <dialog id="nova"><form method="dialog"><h2>Nova sala</h2><label>Nome <input id="nome" maxlength="60" required></label><fieldset id="ias"></fieldset><small>Com um agente só, a conversa é privada com ele.</small><div class="b"><button class="p" value="ok">Criar</button><button value="" formnovalidate>Cancelar</button></div></form></dialog>
@@ -109,8 +111,8 @@ async function rpc(nome, p = {}) {
   if (!r.ok) { let m = 'Falhou. Tente de novo.'; try { m = JSON.parse(t).message; } catch {} if (m === 'nao autorizado') { sair(); m = 'Esta conta não tem acesso.'; } throw Error(m); }
   return t ? JSON.parse(t) : null;
 }
-function sair() { sessao++; localStorage.removeItem('renova'); token = ''; vence = 0; msgs = []; apos = 0; est = null; assinatura = ''; for (const s of ['main', '#salas', '#avisos', '#quem']) $(s).replaceChildren(); $('#texto').value = ''; rascunhos = {}; falhas = []; $('#agentes').close(); $('#nova').close(); $('#apps').hidePopover(); tela(); }
-function tela() { const d = !!localStorage.renova; $('#login').hidden = d; for (const s of ['header', 'main', 'footer', '#avisos', '#quem']) $(s).hidden = !d; }
+function sair() { sessao++; localStorage.removeItem('renova'); localStorage.removeItem('lidas'); lidas = {}; token = ''; vence = 0; msgs = []; apos = 0; est = null; assinatura = ''; for (const s of ['main', '#salas', '#avisos', '#quem', '#conversas']) $(s).replaceChildren(); $('#texto').value = ''; rascunhos = {}; falhas = []; $('#agentes').close(); $('#nova').close(); $('#apps').hidePopover(); tela(); }
+function tela() { const d = !!localStorage.renova; $('#login').hidden = d; for (const s of ['header', 'main', 'footer', '#avisos', '#conversas']) $(s).hidden = !d; }
 let some; function erro(m) { $('#erro').textContent = m; $('#erro').hidden = false; clearTimeout(some); some = setTimeout(() => $('#erro').hidden = true, 6000); }
 const tenta = f => async e => { e?.preventDefault?.(); try { await f(e); await busca(); } catch (x) { erro(x.message); } };
 
@@ -128,6 +130,8 @@ function rosto(n) {
   else { s.classList.add(n === 'rafael' ? 'eu' : 'letra'); s.textContent = n[0].toUpperCase(); }
   s.setAttribute('aria-hidden', 'true'); return s;
 }
+const rostoSala = s => { if (s.ias.length === 1) return rosto(s.ias[0]); const g = el('span', null, { className: 'av grupo' }); g.setAttribute('aria-hidden', 'true'); g.append(...s.ias.slice(0, 4).map(rosto)); return g; };
+let lidas = {}; try { lidas = JSON.parse(localStorage.lidas || '{}') || {}; } catch {}
 const situacao = n => !est.ias.some(i => i.nome === n && i.ligada) ? ['Fora do chat', 'fora'] : est.fila.some(f => f.ia === n && f.estado === 'fazendo') ? ['Falando', 'vivo falando'] : est.mac ? ['Ativo', 'vivo'] : ['Mac desligado', 'fora'];
 const estadoDe = n => { const [t, c] = situacao(n); return el('small', t, { className: c === 'fora' ? '' : c }); };
 const falaPor = (n, motor) => motor && motor !== n ? 'por ' + rotulo(motor) : '';
@@ -163,14 +167,27 @@ function desenha() {
   for (const x of est.salas) if (x.id !== sala && (msgs.some(m => m.sala === x.id && m.decisao === 'aberta') || est.fila.some(f => f.sala === x.id && f.estado === 'barrada'))) aviso('Esperando você em ' + x.nome, 'Abrir', () => troca(x.id));
   $('#avisos').replaceChildren(...av);
   const c = $('main'), fim = c.scrollHeight - c.scrollTop - c.clientHeight < 80, l = msgs.filter(m => m.sala === sala);
-  c.replaceChildren(...(l.length ? l.map(balao) : [el('p', s ? 'Escreva a primeira mensagem.' : 'Abra os quadradinhos, no canto direito, e toque em Agentes para começar.', { className: 'vazio' })]));
+  c.replaceChildren(...(l.length ? l.map(balao) : [el('p', s ? 'Escreva a primeira mensagem.' : 'Toque em Iniciar e escolha um agente para conversar.', { className: 'vazio' })]));
   for (const f of falhas.filter(f => f.de === sala)) {
     const a = el('article'), x = el('div', null, { className: 'tx' }), b = el('div', null, { className: 'b' }), tira = () => { falhas = falhas.filter(g => g !== f); };
     b.append(el('button', 'Enviar de novo', { onclick: tenta(() => { tira(); return manda(f.de, f.v, f.id); }) }), el('button', 'Descartar', { className: 'x', onclick: () => { tira(); desenha(); } }));
     x.append(el('p', f.v), el('small', 'Sem confirmação de envio.'), b); a.append(rosto('rafael'), el('h2', 'Você'), x); c.append(a);
   }
   if (fim) c.scrollTop = c.scrollHeight;
-  $('#quem').replaceChildren(...(s ? s.ias : []).map(i => { const b = el('button', null, { className: 'x', type: 'button', title: rotulo(i), onclick: () => chama(i) }); b.setAttribute('aria-label', 'Chamar ' + rotulo(i)); b.append(rosto(i)); return b; }), ...(s && s.ias.length > 1 ? [el('button', 'Todos', { className: 'x todos', type: 'button', onclick: () => chama('todos') })] : []));
+  // conversas iniciadas, a mais recente primeiro; ponto azul = fala nova, ouro = espera o Rafael
+  const ult = new Map(), alheia = new Map(); for (const m of msgs) { ult.set(m.sala, m.id); if (m.de !== 'rafael') alheia.set(m.sala, m.id); }
+  if (!localStorage.lidas) { lidas = Object.fromEntries(alheia); localStorage.lidas = JSON.stringify(lidas); }  // primeira vez neste aparelho: o que ja existia nao e' novidade
+  if (s && !document.hidden && (lidas[sala] || 0) < (ult.get(sala) || 0)) { lidas[sala] = ult.get(sala); localStorage.lidas = JSON.stringify(lidas); }
+  const focada = document.activeElement?.dataset?.s, rola = [$('#conversas').scrollLeft, $('#conversas').scrollTop];
+  $('#conversas').replaceChildren(...[...est.salas].sort((a, b) => (ult.get(b.id) || 0) - (ult.get(a.id) || 0) || b.id - a.id).map(x => {
+    const pede = msgs.some(m => m.sala === x.id && m.decisao === 'aberta') || est.fila.some(f => f.sala === x.id && f.estado === 'barrada'), nova = x.id !== sala && (alheia.get(x.id) || 0) > (lidas[x.id] || 0);
+    const b = el('button', null, { className: 'x' + (pede ? ' nova pedindo' : nova ? ' nova' : ''), type: 'button', title: x.nome, onclick: () => troca(x.id) });
+    b.setAttribute('aria-label', x.nome + (pede ? ', espera você' : nova ? ', mensagem nova' : '')); if (x.id === sala) b.setAttribute('aria-current', 'true');
+    b.dataset.s = x.id; b.append(rostoSala(x), el('span', x.nome)); return b;
+  }), (() => { const b = el('button', null, { className: 'x', type: 'button', onclick: APPS[1][2] }); b.dataset.s = 'mais'; b.append(el('span', '+', { className: 'av mais' }), el('span', 'Iniciar')); b.setAttribute('aria-label', 'Iniciar conversa com um agente'); return b; })());
+  $('#conversas').scrollTo(...rola); if (focada) $(`#conversas [data-s="${focada}"]`)?.focus();
+  $('#quem').hidden = !s || s.ias.length < 2;
+  $('#quem').replaceChildren(...(s ? s.ias : []).map(i => { const b = el('button', null, { className: 'x', type: 'button', onclick: () => chama(i) }); b.setAttribute('aria-label', 'Chamar ' + rotulo(i)); b.append(rosto(i), rotulo(i)); return b; }), el('button', 'Todos', { className: 'x todos', type: 'button', onclick: () => chama('todos') }));
   if ($('#agentes').open) agentes();
 }
 function troca(id) { rascunhos[sala] = $('#texto').value; sala = localStorage.sala = id; sala = Number(sala); $('#texto').value = rascunhos[sala] || ''; desenha(); $('main').scrollTop = $('main').scrollHeight; }
