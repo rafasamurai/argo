@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a9tt4OFLa/ywnmBxZA5d4flF9iWgeEFxgTX+qIqCtQw='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data: blob:; media-src blob:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cr5BoRDqn69cYtjRDFxYo2Sg7fL+7IcLt3MWboGt2r8='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data: blob:; media-src blob:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Argo</title>
 <style>
@@ -113,7 +113,7 @@ function paraPt(texto) {
 
 const $ = s => document.querySelector(s);
 const el = (t, txt, a = {}) => { const e = Object.assign(document.createElement(t), a); if (txt != null) e.textContent = txt; return e; };
-let token = '', vence = 0, sessao = 0, sala = Number(localStorage.sala) || 0, apos = 0, msgs = [], est = null, assinatura = '', pedindo = null, rascunhos = {}, falhas = [], aba = 'c', ficha = null, espera = null;
+let token = '', vence = 0, sessao = 0, sala = Number(localStorage.sala) || 0, apos = 0, msgs = [], est = null, assinatura = '', pedindo = null, rascunhos = {}, falhas = [], aba = 'c', ficha = null;
 
 const cru = (rota, corpo, cab = {}) => fetch(URL_ + rota, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json', ...cab }, body: JSON.stringify(corpo) }).catch(() => { throw Error('Sem conexão. Tente de novo.'); });
 function guarda(d) { token = d.access_token; vence = Date.now() + (Number(d.expires_in) - 60) * 1000; localStorage.renova = d.refresh_token; }
@@ -132,7 +132,7 @@ async function rpc(nome, p = {}) {
   if (!r.ok) { let m = 'Falhou. Tente de novo.'; try { m = JSON.parse(t).message; } catch {} if (m === 'nao autorizado') { sair(); m = 'Esta conta não tem acesso.'; } throw Error(m); }
   return t ? JSON.parse(t) : null;
 }
-function sair() { sessao++; pausa(); descarta(); anexa(null); for (const a of arquivos.values()) if (a.url) URL.revokeObjectURL(a.url); arquivos.clear(); fichas.clear(); $('#visor').close(); localStorage.removeItem('renova'); localStorage.removeItem('lidas'); lidas = {}; token = ''; vence = 0; msgs = []; apos = 0; est = null; assinatura = ''; ficha = espera = null; for (const s of ['main', '#contato', '#quem', '#ls', '#perfil', '#ias']) $(s).replaceChildren(); $('#texto').value = $('#filtro').value = ''; rascunhos = {}; falhas = []; $('#nova').close(); $('#apps').hidePopover(); vista('l'); tela(); }
+function sair() { sessao++; pausa(); descarta(); anexa(null); for (const a of arquivos.values()) if (a.url) URL.revokeObjectURL(a.url); arquivos.clear(); fichas.clear(); $('#visor').close(); localStorage.removeItem('renova'); localStorage.removeItem('lidas'); lidas = {}; token = ''; vence = 0; msgs = []; apos = 0; est = null; assinatura = ''; ficha = null; for (const s of ['main', '#contato', '#quem', '#ls', '#perfil', '#ias']) $(s).replaceChildren(); $('#texto').value = $('#filtro').value = ''; rascunhos = {}; falhas = []; $('#nova').close(); $('#apps').hidePopover(); vista('l'); tela(); }
 function tela() { const d = !!localStorage.renova; $('#login').hidden = d; for (const s of ['header', 'main', 'footer', '#lado']) $(s).hidden = !d; }
 let some; function erro(m) { $('#erro').textContent = m; $('#erro').hidden = false; clearTimeout(some); some = setTimeout(() => $('#erro').hidden = true, 6000); }
 const tenta = f => async e => { e?.preventDefault?.(); try { await f(e); await busca(); } catch (x) { erro(x.message); } };
@@ -310,15 +310,15 @@ const todos = () => [...est.ias].sort((a, b) => a.rotulo.localeCompare(b.rotulo)
 // @ no grupo abre a lista de quem esta nele, filtrada pelo que ja foi escrito
 const ARROBA = /(^|\s)@([a-z]*)$/i;
 const presentes = s => [...s.ias].sort((a, b) => ligada(b) - ligada(a));
-function opcoes(titulo, l, f) {
+function opcoes(l, f) {
   $('#quem').hidden = !l.length;
-  $('#quem').replaceChildren(...(titulo ? [el('h3', titulo)] : []), ...l.map(i => { const b = el('button', null, { type: 'button', onclick: () => f(i) });
-    if (i === 'todos') b.append(el('span', '@', { className: 'av letra' }), 'Todos'); else if (!i) b.append('Ninguém, só registrar'); else { b.append(rosto(i), rotulo(i)); if (!ligada(i)) b.append(el('small', situacao(i))); } return b; }));
+  $('#quem').replaceChildren(...l.map(i => { const b = el('button', null, { type: 'button', onclick: () => f(i) });
+    if (i === 'todos') b.append(el('span', '@', { className: 'av letra' }), 'Todos'); else { b.append(rosto(i), rotulo(i)); if (!ligada(i)) b.append(el('small', situacao(i))); } return b; }));
 }
 function mencao() {
-  espera = null; botoes();
+  botoes();
   const t = $('#texto'), s = est?.salas.find(s => s.id === sala), m = s && s.ias.length > 1 && t.value.slice(0, t.selectionStart).match(ARROBA);
-  opcoes('', m ? [...presentes(s), 'todos'].filter(i => i.startsWith(m[2].toLowerCase())) : [], i => {
+  opcoes(m ? [...presentes(s), 'todos'].filter(i => i.startsWith(m[2].toLowerCase())) : [], i => {
     const p = t.selectionStart, antes = t.value.slice(0, p).replace(ARROBA, '$1@' + i + ' '); t.value = antes + t.value.slice(p); t.setSelectionRange(antes.length, antes.length); t.focus(); mencao(); });
 }
 
@@ -342,7 +342,7 @@ function balao(m, antes, grupo) {
 const nota = (txt, bt, f) => { const p = el('small', txt, { className: 'nota' }); if (bt) p.append(el('button', bt, { type: 'button', onclick: f })); return p; };
 function conversa(s) {
   const l = msgs.filter(m => m.sala === s.id), grupo = s.ias.length > 1, c = []; let ontem = '';
-  if (!l.length) { const v = el('div', null, { className: 'vazio' }); v.append(rostoSala(s), grupo ? 'Escreva para o grupo. Você escolhe quem responde.' : est.ias.find(i => i.nome === s.ias[0]).papel); c.push(v); }
+  if (!l.length) { const v = el('div', null, { className: 'vazio' }); v.append(rostoSala(s), grupo ? 'Escreva para o grupo. Responde quem tem a ver com o assunto; use @nome para falar com um só.' : est.ias.find(i => i.nome === s.ias[0]).papel); c.push(v); }
   l.forEach((m, i) => {
     const d = dia(new Date(m.criado_em)); if (d !== ontem) c.push(el('div', d, { className: 'dia' }));
     c.push(balao(m, d === ontem && l[i - 1], grupo)); ontem = d;
@@ -442,7 +442,7 @@ function desenhaPerfil() {
   else {
     b.append(el('h1', i.rotulo), el('small', i.motor ? situacao(i.nome) : 'Em breve', { className: i.ligada && est.mac ? 'vivo' : '' }), el('p', i.papel));
     if (i.ligada) b.append(el('button', 'Conversar', { className: 'bt', onclick: falaCom(i.nome) }));
-    if (i.motor) b.append(el('small', (i.motor !== i.nome ? 'Fala por ' + rotulo(i.motor) + '. ' : '') + 'O que você envia aqui vai para ' + FORNECEDOR[i.motor] + '. A Groq transcreve áudio e vídeo.'));
+    if (i.motor) b.append(el('small', (i.motor === i.nome ? '' : i.motor === 'codex' ? 'Fala pelo ChatGPT, com o Gemini de reserva. ' : 'Fala por ' + rotulo(i.motor) + '. ') + 'O que você envia aqui vai para ' + FORNECEDOR[i.motor] + (i.motor === 'codex' && i.nome !== 'codex' ? ' ou para o Google' : '') + '. A Groq transcreve áudio e vídeo.'));
     const gs = est.salas.filter(s => s.ias.length > 1 && s.ias.includes(i.nome)); resto = gs.length ? [el('h3', 'Grupos em comum'), ...gs.map(s => linha(String(s.id), rostoSala(s), s.nome, s.ias.map(rotulo).join(', '), () => { aba = 'c'; abre(s.id); }))] : [];
     resto.unshift(...desenhaFicha(i.nome));
   }
@@ -464,16 +464,14 @@ function busca() {
 }
 $('#sai').onclick = async () => { try { if (Date.now() > vence) await renovar(); await cru('/auth/v1/logout', {}, { Authorization: 'Bearer ' + token }); } catch {} sair(); };
 // cada envio tem o proprio numero; so "Enviar de novo" repete o numero, e o banco grava uma vez
-async function manda(de, v, id, a) { const minha = sessao; try { if (a) await sobe(a); await rpc('enviar', { p_sala: de, p_texto: v, p_cliente: id, ...(a && { p_midia: a.id }) }); } catch (x) { if (minha === sessao) { falhas.push({ de, v, id, a }); desenha(true); $('main').scrollTop = $('main').scrollHeight; } throw x; } }
+async function manda(de, v, id, a) { const minha = sessao; try { if (a) await sobe(a); await rpc('enviar', { p_sala: de, p_texto: v, p_cliente: id, p_solto: true, ...(a && { p_midia: a.id }) }); } catch (x) { if (minha === sessao) { falhas.push({ de, v, id, a }); desenha(true); $('main').scrollTop = $('main').scrollHeight; } throw x; } }
 $('#envia').onsubmit = async e => {
   e.preventDefault(); if (rec) return rec.stop();
   const t = $('#texto'), a = anexo, v = t.value.trim(), s = est?.salas.find(s => s.id === sala); if (!v && !a || !s) return;
-  // grupo sem @: um toque escolhe quem responde, em vez de deixar a mensagem sem resposta
-  if (s.ias.length > 1 && !/(^|\s)@[a-z]/i.test(v) && espera !== v) { espera = v; return opcoes('Quem responde?', [...presentes(s).filter(ligada), 'todos', ''], i => { if (i) t.value = '@' + i + ' ' + v; espera = t.value.trim(); $('#envia').requestSubmit(); }); }
   t.value = ''; anexa(null); mencao(); if (!a) t.focus(); await tenta(() => manda(s.id, v, crypto.randomUUID(), a))(); $('main').scrollTop = $('main').scrollHeight;
 };
 $('#texto').oninput = $('#texto').onclick = mencao;
-$('#texto').onkeydown = e => { if (e.key === 'Escape') { espera = null; $('#quem').hidden = true; } if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.isComposing && !$('#quem').hidden) { e.preventDefault(); $('#quem button').click(); return; } if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#envia').requestSubmit(); } };
+$('#texto').onkeydown = e => { if (e.key === 'Escape') $('#quem').hidden = true; if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.isComposing && !$('#quem').hidden) { e.preventDefault(); $('#quem button').click(); return; } if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#envia').requestSubmit(); } };
 // uma tela so' para comecar: um escolhido abre conversa, dois ou mais viram grupo
 const escolhidos = () => [...document.querySelectorAll('#ias input:checked')].map(x => x.value);
 function escolheu() { const q = escolhidos(); $('#nome').hidden = q.length < 2; $('#cria').disabled = !q.some(ligada); $('#cria').textContent = !q.length ? 'Escolha com quem falar' : !q.some(ligada) ? 'Ainda não ligado' : q.length === 1 ? 'Conversar com ' + rotulo(q[0]) : 'Criar grupo com ' + q.length; }
