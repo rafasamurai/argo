@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cr5BoRDqn69cYtjRDFxYo2Sg7fL+7IcLt3MWboGt2r8='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data: blob:; media-src blob:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NOjr8Yxy1oIWiQuVXtpePpkpI4y/ADtr/qrO7+JuXYc='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data: blob:; media-src blob:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Argo</title>
 <style>
@@ -113,26 +113,34 @@ function paraPt(texto) {
 
 const $ = s => document.querySelector(s);
 const el = (t, txt, a = {}) => { const e = Object.assign(document.createElement(t), a); if (txt != null) e.textContent = txt; return e; };
-let token = '', vence = 0, sessao = 0, sala = Number(localStorage.sala) || 0, apos = 0, msgs = [], est = null, assinatura = '', pedindo = null, rascunhos = {}, falhas = [], aba = 'c', ficha = null;
+let token = '', entrada = '', vence = 0, sessao = 0, sala = Number(localStorage.sala) || 0, apos = 0, msgs = [], est = null, assinatura = '', pedindo = null, rascunhos = {}, falhas = [], aba = 'c', ficha = null;
 
-const cru = (rota, corpo, cab = {}) => fetch(URL_ + rota, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json', ...cab }, body: JSON.stringify(corpo) }).catch(() => { throw Error('Sem conexão. Tente de novo.'); });
+const prazo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };  // AbortSignal.timeout falta em navegador antigo
+const cru = (rota, corpo, cab = {}) => fetch(URL_ + rota, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json', ...cab }, body: JSON.stringify(corpo), signal: prazo(20000) }).catch(() => { throw Error('Sem conexão. Tente de novo.'); });
 function guarda(d) { token = d.access_token; vence = Date.now() + (Number(d.expires_in) - 60) * 1000; localStorage.renova = d.refresh_token; }
-function renovar() {  // um pedido por vez: o codigo de renovacao so vale uma vez
-  return pedindo ||= (async () => {
-    const r = await cru('/auth/v1/token?grant_type=refresh_token', { refresh_token: localStorage.renova });
-    if (r.status >= 400 && r.status < 500 && r.status !== 429) { sair(); throw Error('Entre de novo.'); }
+function renovar() {  // um pedido por vez, somando todas as abas: o codigo de renovacao so vale uma vez
+  const minha = sessao;
+  return pedindo ||= (navigator.locks ? f => navigator.locks.request('renova', f) : f => f())(async () => {  // navegador antigo: so' por aba
+    if (trocou()) { sair(); throw Error('Entre de novo.'); }  // o pedido era da conversa antiga
+    if (minha !== sessao) throw Error('Entre de novo.');  // trocou de login enquanto esperava a vez
+    const usado = localStorage.renova; if (!usado) throw Error('Entre de novo.');
+    const r = await cru('/auth/v1/token?grant_type=refresh_token', { refresh_token: usado }), outro = minha !== sessao || localStorage.renova !== usado;  // saiu ou entrou de novo enquanto renovava
+    if (r.status >= 400 && r.status < 500 && r.status !== 429) { if (!outro) sair(); throw Error('Entre de novo.'); }
     if (!r.ok) throw Error('Sem resposta do servidor.');
-    guarda(await r.json());
-  })().finally(() => pedindo = null);
+    const d = await r.json(); if (outro || localStorage.renova !== usado) throw Error('Entre de novo.');
+    guarda(d);
+  }).finally(() => pedindo = null);
 }
 async function rpc(nome, p = {}) {
-  if (Date.now() > vence) await renovar();
+  const minha = sessao; if (Date.now() > vence) await renovar(); if (minha !== sessao) throw Error('Entre de novo.');
   const r = await cru('/rest/v1/rpc/chat_' + nome, p, { Authorization: 'Bearer ' + token });
-  const t = await r.text();
+  const t = await r.text(); if (minha !== sessao) throw Error('Entre de novo.');  // resposta do login anterior nao mexe no novo
   if (!r.ok) { let m = 'Falhou. Tente de novo.'; try { m = JSON.parse(t).message; } catch {} if (m === 'nao autorizado') { sair(); m = 'Esta conta não tem acesso.'; } throw Error(m); }
   return t ? JSON.parse(t) : null;
 }
-function sair() { sessao++; pausa(); descarta(); anexa(null); for (const a of arquivos.values()) if (a.url) URL.revokeObjectURL(a.url); arquivos.clear(); fichas.clear(); $('#visor').close(); localStorage.removeItem('renova'); localStorage.removeItem('lidas'); lidas = {}; token = ''; vence = 0; msgs = []; apos = 0; est = null; assinatura = ''; ficha = null; for (const s of ['main', '#contato', '#quem', '#ls', '#perfil', '#ias']) $(s).replaceChildren(); $('#texto').value = $('#filtro').value = ''; rascunhos = {}; falhas = []; $('#nova').close(); $('#apps').hidePopover(); vista('l'); tela(); }
+// cada login tem um codigo: se outra aba entrou de novo, esta limpa o que mostra e segue o login novo, sem apaga-lo
+const trocou = () => (localStorage.entrada || '') !== entrada;
+function sair() { sessao++; pausa(); descarta(); anexa(null); for (const a of arquivos.values()) if (a.url) URL.revokeObjectURL(a.url); arquivos.clear(); fichas.clear(); $('#visor').close(); if (trocou()) { entrada = localStorage.entrada || ''; lidas = leLidas(); } else { localStorage.removeItem('renova'); localStorage.removeItem('lidas'); lidas = {}; } token = ''; vence = 0; msgs = []; apos = 0; est = null; assinatura = ''; ficha = null; for (const s of ['main', '#contato', '#quem', '#ls', '#perfil', '#ias']) $(s).replaceChildren(); $('#texto').value = $('#filtro').value = ''; rascunhos = {}; falhas = []; $('#nova').close(); $('#apps').hidePopover(); vista('l'); tela(); }
 function tela() { const d = !!localStorage.renova; $('#login').hidden = d; for (const s of ['header', 'main', 'footer', '#lado']) $(s).hidden = !d; }
 let some; function erro(m) { $('#erro').textContent = m; $('#erro').hidden = false; clearTimeout(some); some = setTimeout(() => $('#erro').hidden = true, 6000); }
 const tenta = f => async e => { e?.preventDefault?.(); try { await f(e); await busca(); } catch (x) { erro(x.message); } };
@@ -280,7 +288,7 @@ function rosto(n) {
   s.setAttribute('aria-hidden', 'true'); return s;
 }
 const rostoSala = s => { if (s.ias.length === 1) return rosto(s.ias[0]); const g = el('span', null, { className: 'av grupo' }); g.setAttribute('aria-hidden', 'true'); g.append(...s.ias.slice(0, 4).map(rosto)); return g; };
-let lidas = {}; try { lidas = JSON.parse(localStorage.lidas || '{}') || {}; } catch {}
+const leLidas = () => { try { return JSON.parse(localStorage.lidas || '{}') || {}; } catch { return {}; } }; let lidas = leLidas();
 const celular = matchMedia('(max-width:760px)'), naLista = () => celular.matches && document.body.dataset.v !== 'c';
 // tres vistas: l lista, c conversa, p perfil. No celular cada uma ocupa a tela e o "voltar" do aparelho funciona
 const base = () => celular.matches ? 'l' : 'c', caminho = [];  // o caminho vive na pagina: depois de recarregar, voltar sempre leva 'a lista
@@ -462,9 +470,9 @@ function busca() {
     delete d.msgs; est = d; desenha();
   })().finally(() => buscando = null);
 }
-$('#sai').onclick = async () => { try { if (Date.now() > vence) await renovar(); await cru('/auth/v1/logout', {}, { Authorization: 'Bearer ' + token }); } catch {} sair(); };
+$('#sai').onclick = async () => { const minha = sessao; try { if (Date.now() > vence) await renovar(); await cru('/auth/v1/logout?scope=local', {}, { Authorization: 'Bearer ' + token }); } catch {} if (minha === sessao) sair(); };
 // cada envio tem o proprio numero; so "Enviar de novo" repete o numero, e o banco grava uma vez
-async function manda(de, v, id, a) { const minha = sessao; try { if (a) await sobe(a); await rpc('enviar', { p_sala: de, p_texto: v, p_cliente: id, p_solto: true, ...(a && { p_midia: a.id }) }); } catch (x) { if (minha === sessao) { falhas.push({ de, v, id, a }); desenha(true); $('main').scrollTop = $('main').scrollHeight; } throw x; } }
+async function manda(de, v, id, a) { const minha = sessao; try { if (a) await sobe(a); if (minha !== sessao) return; await rpc('enviar', { p_sala: de, p_texto: v, p_cliente: id, p_solto: true, ...(a && { p_midia: a.id }) }); } catch (x) { if (minha === sessao) { falhas.push({ de, v, id, a }); desenha(true); $('main').scrollTop = $('main').scrollHeight; } throw x; } }
 $('#envia').onsubmit = async e => {
   e.preventDefault(); if (rec) return rec.stop();
   const t = $('#texto'), a = anexo, v = t.value.trim(), s = est?.salas.find(s => s.id === sala); if (!v && !a || !s) return;
@@ -480,10 +488,14 @@ $('#nova').onclose = () => { if ($('#nova').returnValue !== 'ok') return; const 
 $('#login').onsubmit = async e => { e.preventDefault(); const r = await cru('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: $('#email').value, create_user: false }).catch(() => null); $('#loginmsg').textContent = !r || r.status === 429 || r.status >= 500 ? 'Não consegui enviar agora. Tente em alguns minutos.' : 'Se este e-mail tiver acesso, o link chega em instantes.'; };
 botoes();
 const h = new URLSearchParams(location.hash.slice(1));
-if (h.get('access_token')) guarda(Object.fromEntries(h));
+if (h.get('access_token')) { localStorage.removeItem('lidas'); localStorage.entrada = crypto.randomUUID(); guarda(Object.fromEntries(h)); }
+entrada = localStorage.entrada || '';
 if (location.hash) history.replaceState(null, '', location.pathname);
 vista(base());
 tela();
-(async function ciclo() { if (localStorage.renova && !document.hidden) await busca().catch(x => { if (est) erro(x.message); }); setTimeout(ciclo, 2500); })();
+// sair em uma aba vale para todas; o aviso chega tambem a aba oculta, e o ciclo confere caso ele se perca
+const saiu = () => { if (trocou() || ((token || est) && !localStorage.renova)) sair(); };
+addEventListener('storage', saiu); addEventListener('pageshow', saiu);
+(async function ciclo() { saiu(); if (localStorage.renova && !document.hidden) await busca().catch(x => { if (est) erro(x.message); }); setTimeout(ciclo, 2500); })();
 </script>
 </html>
