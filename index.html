@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NOjr8Yxy1oIWiQuVXtpePpkpI4y/ADtr/qrO7+JuXYc='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data: blob:; media-src blob:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-48eDe/dZpqfrMgd3QOoQb0nFJSSqYcvXgCI1lnkFe2I='; style-src 'unsafe-inline'; connect-src https://joflasgqrrbhimqqwjic.supabase.co; img-src data: blob:; media-src blob:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Argo</title>
 <style>
@@ -78,7 +78,7 @@ body:not([data-v=c]) :is(header,main,footer),body:is([data-v=c],[data-v=p]) #lad
 <div class="abas" role="tablist"><button role="tab" data-a="c"><svg viewBox="0 0 22 22"><path d="M2 3h18v13H10l-5 4v-4H2z"/></svg>Conversas</button><button role="tab" data-a="a"><svg viewBox="0 0 22 22"><circle cx="11" cy="7" r="4.5"/><path d="M2.5 20c0-10 17-10 17 0z"/></svg>Agentes</button></div></nav>
 <header hidden><button id="volta" class="ic" aria-label="Voltar às conversas"><svg viewBox="0 0 22 22"><path d="M14 3l-8 8 8 8"/></svg></button><button id="contato"></button></header>
 <main hidden></main>
-<footer hidden><div id="quem" role="group" aria-label="Quem responde" hidden></div><div id="anexo" hidden></div><form id="envia"><input id="arquivo" type="file" accept="image/*,audio/*,video/*" hidden><button type="button" class="ic" id="anexar" aria-label="Anexar foto, áudio ou vídeo"><svg viewBox="0 0 22 22"><path d="M11 3v16M3 11h16"/></svg></button><button type="button" class="ic" id="larga" aria-label="Descartar gravação" hidden><svg viewBox="0 0 22 22"><path d="M4 4l14 14M18 4L4 18"/></svg></button><div id="gravando" role="status" hidden><i></i><span></span></div><textarea id="texto" rows="1" maxlength="8000" aria-label="Mensagem" placeholder="Mensagem"></textarea><button type="button" class="ic" id="grava" aria-label="Gravar áudio"><svg viewBox="0 0 22 22"><path d="M8 3h6v10H8zM4 10v3c0 5 14 5 14 0v-3M11 17v3"/></svg></button><button class="bt" id="vai" aria-label="Enviar"><svg viewBox="0 0 22 22"><path d="M11 19V3M4 10l7-7 7 7"/></svg></button></form></footer>
+<footer hidden><div id="quem" role="group" aria-label="Quem responde" hidden></div><div id="anexo" hidden></div><form id="envia"><input id="arquivo" type="file" accept="image/*,audio/*,video/*" hidden><button type="button" class="ic" id="anexar" aria-label="Anexar foto, áudio ou vídeo"><svg viewBox="0 0 22 22"><path d="M11 3v16M3 11h16"/></svg></button><button type="button" class="ic" id="larga" aria-label="Descartar gravação" hidden><svg viewBox="0 0 22 22"><path d="M4 4l14 14M18 4L4 18"/></svg></button><div id="gravando" role="status" hidden><i></i><span></span><small>Não fale senha nem dado de cliente.</small></div><textarea id="texto" rows="1" maxlength="8000" aria-label="Mensagem" placeholder="Mensagem"></textarea><button type="button" class="ic" id="grava" aria-label="Gravar áudio"><svg viewBox="0 0 22 22"><path d="M8 3h6v10H8zM4 10v3c0 5 14 5 14 0v-3M11 17v3"/></svg></button><button class="bt" id="vai" aria-label="Enviar"><svg viewBox="0 0 22 22"><path d="M11 19V3M4 10l7-7 7 7"/></svg></button></form></footer>
 <aside id="perfil" aria-label="Perfil"></aside>
 <div id="apps" popover><div class="g9"></div><button id="sai">Sair</button></div>
 <dialog id="nova" aria-label="Nova conversa"><form method="dialog"><div class="topo"><h2>Nova conversa</h2><button class="ic" value="" formnovalidate aria-label="Fechar"><svg viewBox="0 0 22 22"><path d="M4 4l14 14M18 4L4 18"/></svg></button></div><div id="ias"></div><div class="pe"><input id="nome" maxlength="60" placeholder="Nome do grupo (opcional)" aria-label="Nome do grupo" hidden><button class="bt" id="cria" value="ok" disabled>Escolha com quem falar</button></div></form></dialog>
@@ -248,7 +248,7 @@ function anexa(a) {
   if (anexo?.ver) URL.revokeObjectURL(anexo.ver); anexo = a; $('#anexo').hidden = !a; $('#anexo').replaceChildren(); botoes(); if (!a) return;
   const t = a.tipo.split('/')[0], x = el('button', null, { type: 'button', className: 'ic', ariaLabel: 'Tirar arquivo', onclick: () => anexa(null) }); x.append(svg('0 0 22 22', 'M4 4l14 14M18 4L4 18'));
   if (t === 'image') $('#anexo').append(el('img', null, { src: a.ver = URL.createObjectURL(a.blob), alt: '' }));
-  $('#anexo').append(el('span', ROTULO[t] + (t === 'image' ? ' pronta' : ' pronto') + ' para enviar'), x);
+  $('#anexo').append(el('span', ROTULO[t] + (t === 'image' ? ' pronta. ' : ' pronto. ') + 'Não envie senha nem dado de cliente.'), x);
 }
 // preparar demora: se nesse meio tempo ele saiu ou trocou de conversa, o arquivo nao entra na conversa errada
 async function junta(f, minha = sessao, onde = sala) { const a = minha === sessao && onde === sala && await prepara(f); if (!a || minha !== sessao || onde !== sala) { if (minha === sessao) erro('Arquivo descartado: você mudou de conversa.'); return false; } anexa(a); return true; }
@@ -265,11 +265,11 @@ async function grava() {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw Error('Libere o microfone para o Argo neste aparelho.'); });
   let r, rel; const fecha = () => { clearInterval(rel); for (const f of mic.getTracks()) f.stop(); if (rec === r) rec = null; botoes(); }, falhou = 'Não consegui gravar neste aparelho.';
   if (rec || minha !== sessao || onde !== sala) { r = null; return fecha(); }  // mudou de conversa enquanto o aparelho pedia permissao
-  const partes = [], ini = Date.now(), mostraTempo = () => { const s = Math.floor((Date.now() - ini) / 1000); $('#gravando span').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 1800) r.stop(); };
+  const partes = [], ini = Date.now(), mostraTempo = () => { const s = Math.floor((Date.now() - ini) / 1000); $('#gravando span').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 1800) r.stop(); };  // so' o toque em Enviar envia: no limite, ou se o microfone cair, o audio fica anexado e espera
   try {
   r = new MediaRecorder(mic, { audioBitsPerSecond: 32000 }); r.fica = true; r.ondataavailable = e => partes.push(e.data);
   r.onerror = () => { r.fica = false; fecha(); erro(falhou); };  // depois do erro o aparelho ainda entrega o pedaco gravado: nao e' enviado
-  r.onstop = async () => { fecha(); if (!r.fica) return; try { if (await junta(new Blob(partes, { type: r.mimeType }), minha, onde)) $('#envia').requestSubmit(); } catch (x) { erro(x.message); } };
+  r.onstop = async () => { fecha(); if (!r.fica) return; try { if (await junta(new Blob(partes, { type: partes[0]?.type || r.mimeType }), minha, onde) && r.envia && !rec) $('#envia').requestSubmit(); } catch (x) { erro(x.message); } };
   r.start(1000); rec = r; rel = setInterval(mostraTempo, 500); mostraTempo(); botoes();
   } catch { if (r) r.fica = false; fecha(); throw Error(falhou); }
 }
@@ -474,7 +474,7 @@ $('#sai').onclick = async () => { const minha = sessao; try { if (Date.now() > v
 // cada envio tem o proprio numero; so "Enviar de novo" repete o numero, e o banco grava uma vez
 async function manda(de, v, id, a) { const minha = sessao; try { if (a) await sobe(a); if (minha !== sessao) return; await rpc('enviar', { p_sala: de, p_texto: v, p_cliente: id, p_solto: true, ...(a && { p_midia: a.id }) }); } catch (x) { if (minha === sessao) { falhas.push({ de, v, id, a }); desenha(true); $('main').scrollTop = $('main').scrollHeight; } throw x; } }
 $('#envia').onsubmit = async e => {
-  e.preventDefault(); if (rec) return rec.stop();
+  e.preventDefault(); if (rec) { rec.envia = true; return rec.stop(); }
   const t = $('#texto'), a = anexo, v = t.value.trim(), s = est?.salas.find(s => s.id === sala); if (!v && !a || !s) return;
   t.value = ''; anexa(null); mencao(); if (!a) t.focus(); await tenta(() => manda(s.id, v, crypto.randomUUID(), a))(); $('main').scrollTop = $('main').scrollHeight;
 };
